@@ -2,7 +2,7 @@
 
 **Date**: 2026-07-16
 **Branch**: `1.20.0`
-**Commit**: `f54016e` (pushed to `origin/1.20.0`)
+**Commit**: `7088c98` (pushed to `origin/1.20.0`)
 
 ---
 
@@ -41,13 +41,15 @@ The built jar is at: `forge/build/libs/controllable-forge-1.20-0.21.9-release.ja
 
 ## Known Issues & Risks
 
-### 1. Framework Dependency
-- **Issue**: Framework v0.7.12 has no release for Minecraft 1.20.0. The build uses the 1.20.1 Framework jar as a compile dependency (`framework_minecraft_version=1.20.1`).
-- **Risk**: Low. Framework is a thin utility library using stable Forge APIs. If runtime incompatibility appears, Framework must be built from source against Forge 46.x.
+### 1. Framework Dependency — **RESOLVED**
+- Framework v0.7.12 has been **backported to 1.20.0** from the `v1.20.1-0.7.13` tag and built locally.
+- Source: `D:\@Repos\Framework-1.20.0\` (sibling directory, branch may need creation)
+- Built jar: `forge/build/libs/framework-forge-1.20-0.7.12.jar`
+- Installed to local Maven repo AND deployed to `D:\Minecraft\mods\1_20\`
 
-### 2. ForgeMinecraftMixin Constructor Tail Injection
-- **Issue**: Changed from `lambda$new$4` to `<init> @ TAIL`. The constructor tail fires earlier than the original lambda injection point.
-- **Risk**: Low. `BindingRegistry.load()` and `onClientFinishedLoading()` only read files and connect to SDL controllers — they don't need the game window. A duplicate call exists in `FMLClientSetupEvent` as a fallback.
+### 2. ForgeMinecraftMixin — RESTORED to Original
+- Reverted to the original `lambda$new$4` injection target. The lambda warning at compile time is cosmetic — the mixin fires at the correct point in the Minecraft constructor lifecycle, after Framework's config is linked.
+- No longer uses constructor tail (caused `Config property is not linked yet` crash).
 
 ### 3. JEI Recipe Layout Navigation Missing
 - **Issue**: `RecipeGuiLayouts` and `RecipeLayoutWithButtons` don't exist in JEI 14.x (introduced in 15.x). The recipe layout slot navigation, transfer button, and bookmark button navigation points are missing.
