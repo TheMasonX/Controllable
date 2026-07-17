@@ -1,7 +1,6 @@
 package com.mrcrayfish.controllable.mixin.client.jei;
 
 import mezz.jei.gui.recipes.RecipeCatalysts;
-import mezz.jei.gui.recipes.RecipeGuiLayouts;
 import mezz.jei.gui.recipes.RecipeGuiTabs;
 import mezz.jei.gui.recipes.RecipesGui;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,7 +19,4 @@ public interface RecipesGuiAccessor
 
     @Accessor(value = "recipeGuiTabs", remap = false)
     RecipeGuiTabs controllableGetRecipeGuiTabs();
-
-    @Accessor(value = "layouts", remap = false)
-    RecipeGuiLayouts controllableGetLayouts();
 }

@@ -2,6 +2,7 @@ package com.mrcrayfish.controllable;
 
 import com.mrcrayfish.controllable.client.ClientBootstrap;
 import com.mrcrayfish.controllable.client.ScreenEvents;
+import com.mrcrayfish.controllable.client.binding.BindingRegistry;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.IExtensionPoint;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -27,6 +28,8 @@ public class ControllableMod
     {
         event.enqueueWork(() -> {
             ClientBootstrap.init();
+            BindingRegistry.getInstance().load();
+            Controllable.getManager().onClientFinishedLoading();
             MinecraftForge.EVENT_BUS.register(new ScreenEvents());
         });
     }

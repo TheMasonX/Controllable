@@ -21,4 +21,5 @@ plugins {
 }
 
 rootProject.name = 'Controllable'
-include("common", "fabric", "forge")
+include("common", "forge")
+// include("fabric") - Fabric is excluded for the 1.20.0 backport (Forge only)

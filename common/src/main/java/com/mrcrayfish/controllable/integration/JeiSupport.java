@@ -4,7 +4,6 @@ import com.mrcrayfish.controllable.client.gui.navigation.BasicNavigationPoint;
 import com.mrcrayfish.controllable.client.gui.navigation.NavigationPoint;
 import com.mrcrayfish.controllable.client.gui.navigation.WidgetNavigationPoint;
 import com.mrcrayfish.controllable.mixin.client.jei.*;
-import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.common.util.ImmutableRect2i;
@@ -15,13 +14,9 @@ import mezz.jei.gui.overlay.IngredientGrid;
 import mezz.jei.gui.overlay.IngredientGridWithNavigation;
 import mezz.jei.gui.overlay.IngredientListRenderer;
 import mezz.jei.gui.recipes.RecipeCatalysts;
-import mezz.jei.gui.recipes.RecipeGuiLayouts;
 import mezz.jei.gui.recipes.RecipeGuiTab;
 import mezz.jei.gui.recipes.RecipeGuiTabs;
-import mezz.jei.gui.recipes.RecipeLayoutWithButtons;
-import mezz.jei.gui.recipes.RecipeTransferButton;
 import mezz.jei.gui.recipes.RecipesGui;
-import mezz.jei.library.gui.recipes.RecipeLayout;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.Rect2i;
 
@@ -79,34 +74,8 @@ public class JeiSupport
                     addWidget(points, ((PageNavigationAccessor) nav).controllableGetNextButton());
                 });
 
-                // Add the slots added by layouts
-                getRecipeLayouts(runtime).forEach(layout -> {
-
-                    // Transfer button
-                    ImmutableRect2i transferArea = ((GuiIconToggleButtonAccessor) layout.transferButton()).controllableGetArea();
-                    if(!transferArea.isEmpty()) {
-                        points.add(new BasicNavigationPoint(transferArea.getX() + transferArea.getWidth() / 2.0, transferArea.getY() + transferArea.getHeight() / 2.0));
-                    }
-
-                    // Bookmark button
-                    ImmutableRect2i bookmarkArea = ((GuiIconToggleButtonAccessor) layout.bookmarkButton()).controllableGetArea();
-                    if(!bookmarkArea.isEmpty()) {
-                        points.add(new BasicNavigationPoint(bookmarkArea.getX() + bookmarkArea.getWidth() / 2.0, bookmarkArea.getY() + bookmarkArea.getHeight() / 2.0));
-                    }
-
-                    // Add slots added by layouts
-                    if(layout.recipeLayout() instanceof RecipeLayout<?> recipeLayout)
-                    {
-                        Rect2i pos = recipeLayout.getRect();
-                        int layoutX = pos.getX();
-                        int layoutY = pos.getY();
-                        for(IRecipeSlotDrawable drawable : recipeLayout.getRecipeSlots().getSlots())
-                        {
-                            Rect2i area = drawable.getRect();
-                            points.add(new BasicNavigationPoint(layoutX + area.getX() + area.getWidth() / 2.0, layoutY + area.getY() + area.getHeight() / 2.0));
-                        }
-                    }
-                });
+                // Note: Recipe layout slot navigation is not available in JEI 14.x (Minecraft 1.20.0)
+                // as RecipeGuiLayouts and RecipeLayoutWithButtons were introduced in JEI 15.x
             }
         });
         return points;
@@ -172,13 +141,4 @@ public class JeiSupport
         return Optional.empty();
     }
 
-    private static List<RecipeLayoutWithButtons<?>> getRecipeLayouts(IJeiRuntime runtime)
-    {
-        if(runtime.getRecipesGui() instanceof RecipesGui gui)
-        {
-            RecipeGuiLayouts layouts = ((RecipesGuiAccessor) gui).controllableGetLayouts();
-            return ((RecipeGuiLayoutsAccessor) layouts).controllableGetRecipeLayouts();
-        }
-        return Collections.emptyList();
-    }
 }
